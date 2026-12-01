@@ -42,14 +42,33 @@ jobs:
           os.makedirs('articles', exist_ok=True)
           def inline(x):
               x=html.escape(x)
-              return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', x)
-          def md(t):
-              out=[]; inul=False
+              x=re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', x)
+              x=re.sub(r'\*([^*\n]+)\*', r'<em>\1</em>', x)
+              return x
+          def md(t, title=''):
+              out=[]; inul=False; intab=False; first=True
+              def closelists():
+                  nonlocal inul, intab
+                  if inul: out.append('</ul>'); inul=False
+                  if intab: out.append('</table>'); intab=False
+              tnorm=re.sub(r'[^a-z0-9]+','', title.lower())
               for line in (t or '').split('\n'):
                   s=line.rstrip()
-                  if not s.strip() or re.match(r'^-{3,}$', s.strip()):
-                      if inul: out.append('</ul>'); inul=False
+                  bare=re.sub(r'[^a-z0-9]+','', re.sub(r'\*','',s).lower())
+                  if first and (bare==tnorm or re.match(r'^\*[~≈\d].*\*$', s.strip())):
                       continue
+                  first=False
+                  if not s.strip() or re.match(r'^-{3,}$', s.strip()):
+                      closelists(); continue
+                  if re.match(r'^\s*\|.*\|\s*$', s):
+                      cells=[c.strip() for c in s.strip().strip('|').split('|')]
+                      if all(re.match(r'^:?-{2,}:?$', c) for c in cells): continue
+                      if inul: out.append('</ul>'); inul=False
+                      if not intab: out.append('<table>'); intab=True; tag='th'
+                      else: tag='td'
+                      out.append('<tr>'+''.join('<%s>%s</%s>'%(tag,inline(c),tag) for c in cells)+'</tr>')
+                      continue
+                  if intab: out.append('</table>'); intab=False
                   m=re.match(r'^(#{1,4})\s+(.*)', s)
                   if m:
                       if inul: out.append('</ul>'); inul=False
@@ -60,7 +79,7 @@ jobs:
                   else:
                       if inul: out.append('</ul>'); inul=False
                       out.append('<p>'+inline(s)+'</p>')
-              if inul: out.append('</ul>')
+              closelists()
               return '\n'.join(out)
           HEAD="""<!doctype html>
           <html lang="en"><head><meta charset="utf-8">
@@ -69,7 +88,7 @@ jobs:
           <title>{title}</title>
           <meta name="description" content="{desc}">
           <link rel="canonical" href="{canon}">
-          <style>body{{font:18px/1.7 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1d1d1f;background:#fff;margin:0}}header{{background:#f5f5f7;padding:14px 24px;font-size:15px}}header a{{color:#06c;text-decoration:none}}main{{max-width:760px;margin:0 auto;padding:32px 24px 48px}}h1{{font-size:32px;line-height:1.25}}h2{{font-size:24px;margin-top:36px}}h3{{font-size:20px;margin-top:28px}}footer{{color:#6e6e73;font-size:14px;padding:24px;border-top:1px solid #e8e8ed;margin-top:48px}}</style>
+          <style>body{{font:18px/1.7 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1d1d1f;background:#fff;margin:0}}header{{background:#f5f5f7;padding:14px 24px;font-size:15px}}header a{{color:#06c;text-decoration:none}}main{{max-width:760px;margin:0 auto;padding:32px 24px 48px}}h1{{font-size:32px;line-height:1.25}}h2{{font-size:24px;margin-top:36px}}h3{{font-size:20px;margin-top:28px}}table{{border-collapse:collapse;margin:16px 0;font-size:16px}}th,td{{border:1px solid #d2d2d7;padding:8px 14px;text-align:left}}th{{background:#f5f5f7}}footer{{color:#6e6e73;font-size:14px;padding:24px;border-top:1px solid #e8e8ed;margin-top:48px}}</style>
           </head><body>
           <header><a href="../index.html">{name}</a> &middot; articles</header>
           <main>{body}</main>
@@ -82,7 +101,7 @@ jobs:
               slugs.append((slug,title))
               desc=re.sub(r'\*\*|[#\[\]\n]',' ', (a.get('body') or ''))[:160].strip()
               date=(a.get('approved_at') or '')[:10]
-              body='<article><h1>%s</h1>\n%s</article>' % (html.escape(title), md(a.get('body')))
+              body='<article><h1>%s</h1>\n%s</article>' % (html.escape(title), md(a.get('body'), title))
               open('articles/%s.html'%slug,'w').write(HEAD.format(title=html.escape(title), desc=html.escape(desc), canon='%s/articles/%s.html'%(BASE,slug), name=name, tagline=tagline, body=body, date=' &middot; '+date if date else ''))
           items='\n'.join('<li style="margin-bottom:14px"><a href="%s.html" style="color:#06c;font-size:20px">%s</a></li>'%(s, html.escape(t)) for s,t in slugs) or '<li>No articles yet.</li>'
           ib='<h1>Articles</h1>\n<ul style="list-style:none;padding:0">%s</ul>' % items
