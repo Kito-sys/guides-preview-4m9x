@@ -1,0 +1,51 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Everyday Guides</title><style>
+:root{--a:#1d8a5b;--bg:#f5f5f7;--tx:#1d1d1f;--mu:#6e6e73;--ln:#d2d2d7;--w:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,system-ui,"SF Pro","Segoe UI","Arial Hebrew",Arial,sans-serif;font-size:18px;line-height:1.55}
+nav{position:sticky;top:0;z-index:5;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc(50% - 480px));background:rgba(245,245,247,.8);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
+nav b{font-size:17px;letter-spacing:-.01em}nav a{color:var(--tx);text-decoration:none;font-size:15px;margin-inline-start:24px;min-height:44px;display:inline-flex;align-items:center}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+.hero{padding:96px 0 40px;text-align:center}
+h1{font-size:clamp(40px,7vw,68px);line-height:1.08;letter-spacing:-.025em;margin:0 0 24px;font-weight:700}
+.sub{font-size:21px;color:var(--mu);max-width:640px;margin:0 auto 32px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 28px;border-radius:980px;background:var(--a);color:#fff;font-size:17px;text-decoration:none;border:0}
+.stage{height:clamp(720px,120vh,1000px);position:relative}
+.pin{position:sticky;top:72px;display:flex;flex-direction:column;align-items:center;padding-top:16px}
+.dev{width:min(420px,88vw);background:#fff;border-radius:28px;border:10px solid #1d1d1f;box-shadow:0 30px 60px rgba(0,0,0,.14);padding:28px 24px;direction:ltr;text-align:left;transform:translateY(calc(40px*(1 - var(--p,1)))) scale(calc(.92 + .08*var(--p,1)));transition:none}
+.dev small{color:var(--a);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.dev h4{font-size:22px;line-height:1.2;margin:8px 0 16px;letter-spacing:-.01em}
+.dev .s{height:8px;background:#e8e8ed;border-radius:4px;margin:8px 0}.dev .s.m{width:72%}.dev .s.n{width:48%}
+.dev h5{margin:18px 0 4px;font-size:15px}
+.cap{color:var(--mu);font-size:16px;margin-top:20px;text-align:center;max-width:460px}
+section{padding:72px 0}h2{font-size:clamp(30px,4.5vw,44px);letter-spacing:-.02em;line-height:1.12;margin:0 0 32px;text-align:center}
+.cat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+.card{background:#fff;border-radius:20px;padding:32px}.card h3{margin:0 0 8px;font-size:21px;line-height:1.25;direction:ltr;text-align:left}
+.card p{margin:0 0 24px;color:var(--mu);font-size:17px}.price{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.soon{display:inline-flex;align-items:center;min-height:44px;color:var(--mu);font-size:16px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:40px}.how h3{font-size:21px;margin:0 0 8px}.how p{margin:0;color:var(--mu)}
+.prev{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:8px 16px;font-size:14px;color:var(--mu);display:inline-block;margin-bottom:24px}
+footer{padding:48px 0 72px;color:var(--mu);font-size:14px;text-align:center;line-height:1.6}
+/* dashboard */
+.d{display:grid;grid-template-columns:220px 1fr;gap:0;min-height:100vh}
+aside{background:#fff;border-inline-end:1px solid var(--ln);padding:24px 16px}aside b{display:block;font-size:17px;margin:0 8px 24px}
+aside a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--tx);text-decoration:none;font-size:16px}aside a.on{background:#f0f0f3;font-weight:600}
+.main{padding:40px 48px;max-width:880px}.main h1{font-size:32px;text-align:start;margin:0 0 8px;letter-spacing:-.02em}.lead{color:var(--mu);margin:0 0 32px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px}.stat{background:#fff;border-radius:16px;padding:20px}.stat b{display:block;font-size:30px;letter-spacing:-.02em}.stat span{color:var(--mu);font-size:15px}
+.box{background:#fff;border-radius:16px;padding:28px;margin-bottom:24px}.box h2{font-size:21px;text-align:start;margin:0 0 4px;letter-spacing:-.01em}.box .h{color:var(--mu);font-size:15px;margin:0 0 20px}
+label.l{display:block;font-size:15px;font-weight:600;margin:16px 0 8px}
+input[type=text],input[type=email],textarea{width:100%;min-height:48px;border:1px solid var(--ln);border-radius:12px;padding:12px 16px;font:inherit;font-size:17px;background:#fff}
+input:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--a) 35%,transparent);border-color:var(--a)}
+.btn{min-height:48px;padding:0 24px;border-radius:980px;background:var(--a);color:#fff;border:0;font:inherit;font-size:16px;cursor:pointer;margin-top:20px}.btn.q{background:transparent;color:var(--a);margin-top:0;padding:0 12px}.btn[disabled]{background:#c7c7cc;color:#fff;cursor:not-allowed}.btn.q[disabled]{background:transparent;color:#aeaeb2}
+.ok{font-size:15px;margin-top:12px;min-height:22px;color:#1d7a46}.err{color:#c4322b}
+table{width:100%;border-collapse:collapse;font-size:16px}th{font-size:14px;color:var(--mu);font-weight:600;text-align:start;padding:8px 8px 12px}td{padding:14px 8px;border-top:1px solid #ececf0;vertical-align:middle}td.e{direction:ltr;text-align:left}
+.tag{font-size:14px;padding:4px 12px;border-radius:980px;background:#f0f0f3;color:var(--mu)}.tag.g{background:#e3f4ea;color:#1d7a46}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--a)}
+@media(max-width:760px){.d{grid-template-columns:1fr}aside{display:none}.stats{grid-template-columns:repeat(2,1fr)}.main{padding:24px}}
+@media(prefers-reduced-motion:reduce){.dev{transform:none!important}}
+</style></head><body>
+<nav><b dir="ltr">Everyday Guides</b><div><a href="#cat">קטלוג</a><a href="#how">איך זה עובד</a></div></nav>
+<div class="wrap"><div class="hero"><span class="prev">תצוגה מקדימה. התשלומים כבויים, שום דבר לא פורסם.</span><h1>מדריכים קצרים<br>לכל תחום בחיים.</h1><p class="sub">מדריכים באנגלית, כתובים או מוקלטים בסיוע בינה מלאכותית, מוכנים להורדה ולהאזנה.</p><a class="cta" href="#cat">לקטלוג</a></div></div>
+<div class="stage"><div class="pin"><div class="dev"><small>מדריך לדוגמה</small><h4>Plan Your Week in 20 Minutes</h4><div class="s"></div><div class="s m"></div><h5>Why it works</h5><div class="s"></div><div class="s m"></div><h5>Step 1: List</h5><div class="s"></div><div class="s m"></div><h5>Step 2: Block time</h5><div class="s"></div><div class="s m"></div><h5>Checklist</h5><div class="s"></div><div class="s m"></div></div><p class="cap">מבנה קבוע לכל מדריך, עם גרסת האזנה לחלק מהם.</p></div></div>
+<section id="cat"><div class="wrap"><h2>הקטלוג</h2><div class="cat"><div class="card"><h3>Plan Your Week in 20 Minutes</h3><p>מדריך כתוב + שמע, 8 עמודים</p><div class="price">$7</div><span class="soon">זמין בקרוב</span></div><div class="card"><h3>Start a Simple Budget</h3><p>מדריך כתוב + רשימת בדיקה</p><div class="price">$8</div><span class="soon">זמין בקרוב</span></div><div class="card"><h3>Build a Morning Routine</h3><p>מדריך שמע, 25 דקות</p><div class="price">$6</div><span class="soon">זמין בקרוב</span></div></div></div></section>
+<section id="how"><div class="wrap"><h2>איך זה עובד</h2><div class="how"><div><h3>קצר ומעשי</h3><p>כל מדריך נקרא בעשרים דקות או פחות.</p></div><div><h3>כתוב או מוקלט</h3><p>בוחרים לקרוא או להאזין.</p></div><div><h3>נבדק לפני פרסום</h3><p>אדם קורא כל מדריך ומאשר אותו.</p></div></div></div></section>
+<footer><div class="wrap">המדריכים נוצרים בסיוע בינה מלאכותית ומהווים מידע כללי בלבד, לא ייעוץ רפואי, משפטי או פיננסי. שמות ומחירים באתר הם דוגמאות.</div></footer><script>const st=document.querySelector('.stage'),dv=document.querySelector('.dev');if(st&&dv&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let c=0;const t=()=>{const r=st.getBoundingClientRect(),h=st.offsetHeight-innerHeight*.6,p=Math.min(1,Math.max(0,(-r.top+innerHeight*.5)/Math.max(h,1)));c+=(p-c)*.12;dv.style.setProperty('--p',c.toFixed(3));requestAnimationFrame(t)};t()}</script></body></html>
