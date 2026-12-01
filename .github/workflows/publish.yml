@@ -1,0 +1,102 @@
+name: publish-articles
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Queue one draft and rebuild article pages
+        env:
+          OWNER_TOKEN: ${{ secrets.OWNER_TOKEN }}
+        run: |
+          python3 - guides https://kito-sys.github.io/guides-preview-4m9x <<'PYEOF'
+          import json, os, re, sys, html, urllib.request, shutil
+          STORE=sys.argv[1]; BASE=sys.argv[2].rstrip('/')
+          FN='https://soaaajvbheoxihgticdg.supabase.co/functions/v1/generate-draft'
+          TOK=os.environ['OWNER_TOKEN']
+          NAMES={'energy':('Gas &amp; Energy Briefs','Independent summaries of U.S. natural gas market data, built only on cited EIA sources.'),'guides':('Everyday Guides','Clear, practical how-to guides. General information only, no professional advice.')}
+          def req(url, body=None, tok=None, timeout=280):
+              data=json.dumps(body).encode() if body is not None else None
+              r=urllib.request.Request(url, data=data, headers={'content-type':'application/json'}, method='POST' if data else 'GET')
+              if tok: r.add_header('x-owner-token', tok)
+              with urllib.request.urlopen(r, timeout=timeout) as resp:
+                  return json.loads(resp.read())
+          try:
+              titles=[r['title'] for r in req(FN, {'kind':STORE,'action':'list'}, TOK)]
+          except Exception as e:
+              print('list failed:', e); titles=[]
+          try:
+              g=req(FN, {'kind':STORE,'auto':True,'save':True,'exclude':titles}, TOK)
+              print('queued draft:', g.get('topic'), '| verification:', (g.get('vs') or {}).get('s'))
+          except Exception as e:
+              print('generation failed, continuing to publish step:', e)
+          arts=req(FN+'?published='+STORE, timeout=60)
+          arts=sorted(arts, key=lambda a: a.get('approved_at') or '')
+          name, tagline = NAMES[STORE]
+          shutil.rmtree('articles', ignore_errors=True)
+          os.makedirs('articles', exist_ok=True)
+          def inline(x):
+              x=html.escape(x)
+              return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', x)
+          def md(t):
+              out=[]; inul=False
+              for line in (t or '').split('\n'):
+                  s=line.rstrip()
+                  if not s.strip() or re.match(r'^-{3,}$', s.strip()):
+                      if inul: out.append('</ul>'); inul=False
+                      continue
+                  m=re.match(r'^(#{1,4})\s+(.*)', s)
+                  if m:
+                      if inul: out.append('</ul>'); inul=False
+                      out.append('<h%d>%s</h%d>' % (len(m.group(1))+1, inline(m.group(2)), len(m.group(1))+1))
+                  elif re.match(r'^\s*[-*]\s+', s):
+                      if not inul: out.append('<ul>'); inul=True
+                      out.append('<li>'+inline(re.sub(r'^\s*[-*]\s+','',s))+'</li>')
+                  else:
+                      if inul: out.append('</ul>'); inul=False
+                      out.append('<p>'+inline(s)+'</p>')
+              if inul: out.append('</ul>')
+              return '\n'.join(out)
+          HEAD="""<!doctype html>
+          <html lang="en"><head><meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+          <meta name="robots" content="noindex,nofollow">
+          <title>{title}</title>
+          <meta name="description" content="{desc}">
+          <link rel="canonical" href="{canon}">
+          <style>body{{font:18px/1.7 -apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#1d1d1f;background:#fff;margin:0}}header{{background:#f5f5f7;padding:14px 24px;font-size:15px}}header a{{color:#06c;text-decoration:none}}main{{max-width:760px;margin:0 auto;padding:32px 24px 48px}}h1{{font-size:32px;line-height:1.25}}h2{{font-size:24px;margin-top:36px}}h3{{font-size:20px;margin-top:28px}}footer{{color:#6e6e73;font-size:14px;padding:24px;border-top:1px solid #e8e8ed;margin-top:48px}}</style>
+          </head><body>
+          <header><a href="../index.html">{name}</a> &middot; articles</header>
+          <main>{body}</main>
+          <footer>Published by {name}{date}<br>{tagline}</footer>
+          </body></html>
+          """
+          slugs=[]
+          for a in arts:
+              title=a['title']; slug=re.sub(r'[^a-z0-9-]','', a['slug']) or 'article'
+              slugs.append((slug,title))
+              desc=re.sub(r'\*\*|[#\[\]\n]',' ', (a.get('body') or ''))[:160].strip()
+              date=(a.get('approved_at') or '')[:10]
+              body='<article><h1>%s</h1>\n%s</article>' % (html.escape(title), md(a.get('body')))
+              open('articles/%s.html'%slug,'w').write(HEAD.format(title=html.escape(title), desc=html.escape(desc), canon='%s/articles/%s.html'%(BASE,slug), name=name, tagline=tagline, body=body, date=' &middot; '+date if date else ''))
+          items='\n'.join('<li style="margin-bottom:14px"><a href="%s.html" style="color:#06c;font-size:20px">%s</a></li>'%(s, html.escape(t)) for s,t in slugs) or '<li>No articles yet.</li>'
+          ib='<h1>Articles</h1>\n<ul style="list-style:none;padding:0">%s</ul>' % items
+          open('articles/index.html','w').write(HEAD.format(title='Articles - '+name.replace('&amp;','&'), desc=html.escape(tagline), canon=BASE+'/articles/', name=name, tagline=tagline, body=ib, date=''))
+          urls=[BASE+'/articles/']+['%s/articles/%s.html'%(BASE,s) for s,_ in slugs]
+          sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+'\n'.join('<url><loc>%s</loc></url>'%u for u in urls)+'\n</urlset>\n'
+          open('sitemap.xml','w').write(sm)
+          open('robots.txt','w').write('User-agent: *\nAllow: /\nSitemap: %s/sitemap.xml\n'%BASE)
+          print('built %d article pages' % len(slugs))
+          PYEOF
+      - name: Commit and push
+        run: |
+          git config user.name "store-publisher"
+          git config user.email "store-publisher@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Update article pages"
+          git push
