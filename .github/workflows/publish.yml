@@ -46,40 +46,62 @@ jobs:
               x=re.sub(r'\*([^*\n]+)\*', r'<em>\1</em>', x)
               return x
           def md(t, title=''):
-              out=[]; inul=False; intab=False; first=True
-              def closelists():
-                  nonlocal inul, intab
-                  if inul: out.append('</ul>'); inul=False
-                  if intab: out.append('</table>'); intab=False
+              lines=[l.rstrip() for l in (t or '').split('\n')]
               tnorm=re.sub(r'[^a-z0-9]+','', title.lower())
-              for line in (t or '').split('\n'):
-                  s=line.rstrip()
-                  bare=re.sub(r'[^a-z0-9]+','', re.sub(r'\*','',s).lower())
-                  if first and (bare==tnorm or re.match(r'^\*[~≈\d].*\*$', s.strip())):
-                      continue
-                  first=False
-                  if not s.strip() or re.match(r'^-{3,}$', s.strip()):
-                      closelists(); continue
-                  if re.match(r'^\s*\|.*\|\s*$', s):
-                      cells=[c.strip() for c in s.strip().strip('|').split('|')]
-                      if all(re.match(r'^:?-{2,}:?$', c) for c in cells): continue
-                      if inul: out.append('</ul>'); inul=False
-                      if not intab: out.append('<table>'); intab=True; tag='th'
-                      else: tag='td'
-                      out.append('<tr>'+''.join('<%s>%s</%s>'%(tag,inline(c),tag) for c in cells)+'</tr>')
-                      continue
-                  if intab: out.append('</table>'); intab=False
-                  m=re.match(r'^(#{1,4})\s+(.*)', s)
-                  if m:
-                      if inul: out.append('</ul>'); inul=False
-                      out.append('<h%d>%s</h%d>' % (len(m.group(1))+1, inline(m.group(2)), len(m.group(1))+1))
-                  elif re.match(r'^\s*[-*]\s+', s):
-                      if not inul: out.append('<ul>'); inul=True
-                      out.append('<li>'+inline(re.sub(r'^\s*[-*]\s+','',s))+'</li>')
+              while lines:
+                  bare=re.sub(r'[^a-z0-9]+','', lines[0].replace('*','').lower())
+                  if not lines[0].strip() or (tnorm and bare==tnorm) or re.match(r'^\*[~≈\d].*\*$', lines[0].strip()):
+                      lines.pop(0)
                   else:
-                      if inul: out.append('</ul>'); inul=False
-                      out.append('<p>'+inline(s)+'</p>')
-              closelists()
+                      break
+              blocks=[]; cur=[]
+              def flush():
+                  if cur:
+                      blocks.append(cur[:]); cur.clear()
+              for l in lines:
+                  if not l.strip() or re.match(r'^-{3,}$', l.strip()):
+                      flush()
+                  else:
+                      cur.append(l)
+              flush()
+              if blocks:
+                  bare=re.sub(r'[^a-z0-9]+','', ' '.join(blocks[0]).replace('*','').lower())
+                  if tnorm and bare==tnorm:
+                      blocks.pop(0)
+              out=[]
+              for b in blocks:
+                  if all(re.match(r'^\s*\|.*\|\s*$', l) for l in b):
+                      rows=[]
+                      for l in b:
+                          cells=[c.strip() for c in l.strip().strip('|').split('|')]
+                          if all(re.match(r'^:?-{2,}:?$', c) for c in cells):
+                              continue
+                          rows.append(cells)
+                      if rows:
+                          out.append('<table>')
+                          for i, r in enumerate(rows):
+                              tag='th' if i==0 else 'td'
+                              out.append('<tr>'+''.join('<%s>%s</%s>' % (tag, inline(c), tag) for c in r)+'</tr>')
+                          out.append('</table>')
+                  elif len(b)==1 and re.match(r'^(#{1,4})\s+', b[0]):
+                      m=re.match(r'^(#{1,4})\s+(.*)', b[0])
+                      out.append('<h%d>%s</h%d>' % (len(m.group(1))+1, inline(m.group(2)), len(m.group(1))+1))
+                  elif all(re.match(r'^\s*[-*]\s+', l) for l in b):
+                      out.append('<ul>'+''.join('<li>'+inline(re.sub(r'^\s*[-*]\s+','',l))+'</li>' for l in b)+'</ul>')
+                  elif re.match(r'^\s*\d+\.\s*', b[0]):
+                      items=[]; it=[]
+                      for l in b:
+                          if re.match(r'^\s*\d+\.\s*', l):
+                              if it:
+                                  items.append(' '.join(it))
+                              it=[re.sub(r'^\s*\d+\.\s*','',l)]
+                          else:
+                              it.append(l)
+                      if it:
+                          items.append(' '.join(it))
+                      out.append('<ol>'+''.join('<li>'+inline(x)+'</li>' for x in items if x.strip())+'</ol>')
+                  else:
+                      out.append('<p>'+inline(' '.join(l.strip() for l in b))+'</p>')
               return '\n'.join(out)
           HEAD="""<!doctype html>
           <html lang="en"><head><meta charset="utf-8">
