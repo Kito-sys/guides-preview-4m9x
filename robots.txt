@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kito-sys.github.io/guides-preview-4m9x/sitemap.xml
